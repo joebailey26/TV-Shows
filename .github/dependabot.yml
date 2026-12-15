@@ -1,0 +1,42 @@
+version: 2
+
+# Dependabot authenticates to GitHub Packages with its own repository secret.
+registries:
+  github-packages:
+    type: npm-registry
+    url: https://npm.pkg.github.com
+    token: ${{ secrets.PACKAGES_TOKEN }}
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    registries:
+      - github-packages
+    schedule:
+      interval: weekly
+    groups:
+      patch:
+        update-types:
+          - patch
+    ignore:
+      # Update our own packages alongside the changes that need them.
+      - dependency-name: '@joebailey26/*'
+      - dependency-name: '@galexia-agency/*'
+      - dependency-name: eslint-config-galexia
+      - dependency-name: stylelint-config-galexia
+      - dependency-name: nuxt-component-*
+      # Keep Node type majors aligned with .nvmrc.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # Refresh the version-specific pnpm patches when updating these packages.
+      - dependency-name: '@auth/core'
+      - dependency-name: nitro-cloudflare-dev
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - '*'
